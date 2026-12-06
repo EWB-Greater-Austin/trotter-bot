@@ -8,6 +8,17 @@ Trotter Bot is the EWB Greater Austin Slack bot. It's written in TypeScript with
 
 Keep these docs in sync with the code. If you change a stored key, a setting, a schedule, a scope, or a setup step, update DEBUG.md and DEPLOYMENT.md in the same change.
 
+### Keep this file up to date
+
+Update this CLAUDE.md in the same change whenever something happens that a future session would need to know. That includes:
+
+- a new or removed feature, module, or folder (update **Architecture**)
+- a new convention, pattern, or command (update **Conventions** or **Commands**)
+- a decision the user makes, and why (add it to **Decisions and context**)
+- a change to hosting, deployment, scheduling, Slack app config, permissions, or the branch workflow
+
+When an existing entry becomes wrong, rewrite or remove it. Don't add a contradicting line. Keep entries short and record the _why_. Leave out anything git history, the code, or the other docs already make obvious. Skip one-off details that don't matter beyond the current task. After updating this file, briefly tell the user what changed.
+
 ## Commands
 
 - `npm test` runs Vitest. `npx vitest run src/features/birthdays` runs one folder.
