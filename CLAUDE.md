@@ -23,6 +23,7 @@ Trotter Bot is the EWB Greater Austin Slack bot. It's written in TypeScript with
   - `auth.ts` combines `OWNER_SLACK_ID` with the stored admins.
   - `admins.ts` is the built-in admin-management feature.
 - `src/features/<id>/` holds one folder per feature, registered in `src/features/index.ts`.
+- `assets/trotter-bot-icon.png` is the Slack app icon. It is uploaded by hand on api.slack.com because the manifest has no icon field.
 
 ## Conventions
 

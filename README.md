@@ -58,8 +58,9 @@ npm install
 
 1. Edit `manifest.json` and replace `YOUR-VERCEL-DOMAIN` (it appears 3 times) with your Vercel domain.
 2. Go to <https://api.slack.com/apps>, then **Create New App → From a manifest**, pick the workspace, and paste `manifest.json`.
-3. Choose **Install to Workspace** and approve.
-4. Copy the **Bot User OAuth Token** (OAuth & Permissions) and the **Signing Secret** (Basic Information).
+3. Set the bot's picture. On **Basic Information → Display Information**, upload `assets/trotter-bot-icon.png` as the **App icon** and save. A Slack manifest can't include an icon, so this is a manual step. The file must be a square PNG/JPG/GIF between 512×512 and 2000×2000 pixels.
+4. Choose **Install to Workspace** and approve.
+5. Copy the **Bot User OAuth Token** (OAuth & Permissions) and the **Signing Secret** (Basic Information).
 
 ### 4. Connect them
 
