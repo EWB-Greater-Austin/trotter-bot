@@ -29,8 +29,28 @@ export function scoped(store: KeyValueStore, namespace: string): KeyValueStore {
   };
 }
 
+/** The Redis commands RedisStore uses. Narrow so tests can pass a fake. */
+export type RedisLike = Pick<Redis, "get" | "set" | "del" | "hgetall" | "hset" | "hdel">;
+
+/**
+ * Turns an HGETALL reply into an object. With automaticDeserialization off, Upstash
+ * returns the raw flat array ["field1", "value1", "field2", "value2", ...].
+ */
+export function hashReplyToRecord(reply: unknown): Record<string, string> {
+  if (reply == null) return {};
+  if (Array.isArray(reply)) {
+    const record: Record<string, string> = {};
+    for (let i = 0; i + 1 < reply.length; i += 2) record[String(reply[i])] = String(reply[i + 1]);
+    return record;
+  }
+  if (typeof reply === "object") {
+    return Object.fromEntries(Object.entries(reply).map(([k, v]) => [k, String(v)]));
+  }
+  throw new Error(`Unexpected HGETALL reply: ${typeof reply}`);
+}
+
 export class RedisStore implements KeyValueStore {
-  constructor(private readonly redis: Redis) {}
+  constructor(private readonly redis: RedisLike) {}
 
   async getJson<T>(key: string): Promise<T | null> {
     const raw = await this.redis.get<string>(key);
@@ -52,7 +72,7 @@ export class RedisStore implements KeyValueStore {
   }
 
   async hashGetAll(key: string): Promise<Record<string, string>> {
-    return (await this.redis.hgetall<Record<string, string>>(key)) ?? {};
+    return hashReplyToRecord(await this.redis.hgetall(key));
   }
 
   async hashSet(key: string, field: string, value: string): Promise<void> {
