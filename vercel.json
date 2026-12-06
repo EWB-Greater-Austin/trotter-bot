@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/jobs/hourly.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    },
+    "api/jobs/monthly.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "hourly": {
+      "schedule": "0 * * * *",
+      "timezone": "America/Chicago",
+      "function": "api/jobs/hourly"
+    },
+    "monthly": {
+      "schedule": "0 9 1 * *",
+      "timezone": "America/Chicago",
+      "function": "api/jobs/monthly"
+    }
+  }
+}
