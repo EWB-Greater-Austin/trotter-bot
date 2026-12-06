@@ -41,6 +41,8 @@ To find your member ID in Slack, click your profile picture, choose **Profile**,
 
 ## How To Run
 
+> For the full step-by-step setup see **[DEPLOYMENT.md](DEPLOYMENT.md)**. For troubleshooting see **[DEBUG.md](DEBUG.md)**.
+
 ### 1. Get the code
 
 ```bash

@@ -1,6 +1,12 @@
 # CLAUDE.md
 
-Trotter Bot is the EWB Greater Austin Slack bot. It's written in TypeScript with Bolt, runs as Vercel Functions, and stores its data in Upstash Redis. The workspace has a single bot token, so there is no OAuth.
+Trotter Bot is the EWB Greater Austin Slack bot. It's written in TypeScript with Bolt, runs as Vercel Functions, and stores its data in Upstash Redis. The workspace has a single bot token, so there is no OAuth. Production is at https://trotter-bot.vercel.app.
+
+- [DEPLOYMENT.md](DEPLOYMENT.md): setup from nothing, the branch workflow, and handoff
+- [DEBUG.md](DEBUG.md): symptoms, Redis key layout, and fixes
+- [README.md](README.md): overview and how to add a feature
+
+Keep these docs in sync with the code. If you change a stored key, a setting, a schedule, a scope, or a setup step, update DEBUG.md and DEPLOYMENT.md in the same change.
 
 ## Commands
 
@@ -35,3 +41,21 @@ Trotter Bot is the EWB Greater Austin Slack bot. It's written in TypeScript with
 - Call `ack()` within 3 seconds. Validate modal input with `ack({ response_action: "errors", ... })`.
 - Times are Central (`TIMEZONE` in `src/config.ts`), and `src/core/time.ts` converts them.
 - If a change needs a new bot scope, update `manifest.json` and remind the user to reinstall the Slack app.
+
+## Decisions and context
+
+- **Hosting:** Vercel + Bolt was chosen over Google Apps Script, even though the chapter's other tools are GAS. Slack needs a reply within 3 seconds, which GAS cold starts can't reliably meet, and modals depend on that.
+- **Repo:** `EWB-Greater-Austin/trotter-bot` is **public**, matching the org's other repos. It has to be: Vercel's Hobby plan can't deploy private repos owned by a GitHub organization. Never commit secrets; `.env*` is gitignored except `.env.example`.
+- **Branches:** `main` is production (it auto-deploys and Slack points at it). `dev` gets Preview deploys. Keep `dev` in sync with `main`. CI (`.github/workflows/ci.yml`) runs lint, typecheck, and tests.
+- **Permissions:** a configured admin list. `OWNER_SLACK_ID` (env) is always an admin so the owner can't be locked out; other admins live in `core:admins`. Members can view, but not edit, their own birthday.
+- **Birthday rules:**
+  - Month and day only (`MM-DD`), with Feb 29 celebrated on Feb 28 in non-leap years.
+  - The send hour and message template (which must contain `{user}`) are set from the Home tab. Times are always Central.
+  - The hourly job posts once the send hour has passed. Later hourly runs catch up anything missed, using a per-person, per-day claim marker; failed posts release the marker so the next run retries.
+  - Runs delivered more than 2 hours late are skipped. Deactivated members are skipped.
+  - The monthly job DMs each admin a preview at 9 AM Central on the 1st.
+- **Scheduling:** Vercel Schedules (`schedules` in `vercel.json`, function targets), not legacy `crons`. Never rename the `hourly` or `monthly` schedules, because renaming resets their state and history. On Hobby, runs may arrive up to 15 minutes late (jitter).
+- **Slack app:** defined by `manifest.json`. All URLs point to `/api/slack/events`. The app icon (`assets/trotter-bot-icon.png`, a recolored Slackbot avatar the owner chose to use) is uploaded by hand under Basic Information, because manifests can't set icons. Slack icons must be square, 512–2000px.
+- **Setup order:** Slack verifies the request URL by calling the deployment, which only works once `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET` are set and the app is redeployed. So the order is: create and install the Slack app, set the env vars, redeploy, then verify the URL.
+- **Testing:** tests never call Slack or Redis. Use `MemoryStore`, fake clients, and `createApp(..., { tokenVerificationEnabled: false })` for signed-request tests.
+- **Pushing:** creating repos or pushing to the org may need explicit approval in Claude Code. Ask the user rather than working around a blocked command.
