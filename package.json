@@ -1,6 +1,6 @@
 {
   "name": "trotter-bot",
-  "version": "1.0.0-SNAPSHOT",
+  "version": "1.0.0",
   "private": true,
   "description": "Trotter Bot: the EWB Greater Austin Slack bot.",
   "type": "module",
